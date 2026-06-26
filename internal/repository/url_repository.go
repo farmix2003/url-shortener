@@ -9,6 +9,8 @@ import (
 type URLRepository interface {
 	Create(ctx context.Context, code, url string) error
 	Find(ctx context.Context, code string) (string, error)
+
+	IncrementClicks(ctx context.Context, code string) error
 }
 
 type PostgresRepository struct {
@@ -40,4 +42,14 @@ func (r *PostgresRepository) Find(ctx context.Context, code string) (string, err
 		return "", err
 	}
 	return url, nil
+}
+
+func (r *PostgresRepository) IncrementClicks(ctx context.Context, code string) error {
+	query := `
+	     UPDATE urls
+		 SET click_counts = click_count +1
+		 WHERE short_code = $1
+	`
+	_, err := r.db.Exec(ctx, query, code)
+	return err
 }

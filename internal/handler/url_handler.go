@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/farmix2003/url-shortener/internal/service"
@@ -53,6 +54,10 @@ func (h *URLHandler) Redirect(c *gin.Context) {
 			"error": "url not found",
 		})
 		return
+	}
+
+	if err := h.service.IncrementClicks(c.Request.Context(), code); err != nil {
+		fmt.Printf("gin.Logger(): %v\n", gin.Logger())
 	}
 
 	c.Redirect(http.StatusFound, url)

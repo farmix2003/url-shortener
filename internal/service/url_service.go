@@ -58,6 +58,10 @@ func (s *URLService) Get(ctx context.Context, code string) (string, error) {
 	return s.repo.Find(ctx, code)
 }
 
+func (s *URLService) IncrementClicks(ctx context.Context, code string) error {
+	return s.repo.IncrementClicks(ctx, code)
+}
+
 func validateURL(rawURL string) error {
 	parsedURL, err := url.ParseRequestURI(rawURL)
 	if err != nil {
