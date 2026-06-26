@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"math/rand"
+	"net/url"
 	"time"
 
 	"github.com/farmix2003/url-shortener/internal/repository"
@@ -34,14 +36,41 @@ func init() {
 }
 
 func (s *URLService) Create(ctx context.Context, originalUrl string) (string, error) {
-	code := generateShortCode(6)
-	err := s.repo.Create(ctx, code, originalUrl)
-	if err != nil {
+
+	if err := validateURL(originalUrl); err != nil {
 		return "", err
 	}
-	return code, nil
+
+	for i := 0; i < 5; i++ {
+
+		code := generateShortCode(6)
+
+		err := s.repo.Create(ctx, code, originalUrl)
+		if err == nil {
+			return code, nil
+		}
+	}
+
+	return "", fmt.Errorf("failed to generate unique code")
 }
 
 func (s *URLService) Get(ctx context.Context, code string) (string, error) {
 	return s.repo.Find(ctx, code)
+}
+
+func validateURL(rawURL string) error {
+	parsedURL, err := url.ParseRequestURI(rawURL)
+	if err != nil {
+		return fmt.Errorf("invalid URL format")
+	}
+
+	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" {
+		return fmt.Errorf("URL must start with http or https")
+	}
+
+	if parsedURL.Host == "" {
+		return fmt.Errorf("invalid URL host")
+	}
+
+	return nil
 }
